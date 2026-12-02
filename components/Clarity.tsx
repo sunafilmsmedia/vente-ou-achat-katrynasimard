@@ -2,8 +2,8 @@
 
 import Script from "next/script";
 
-// Microsoft Clarity — À REMPLIR AU DÉPLOIEMENT. Vide = aucun script Clarity injecté.
-const CLARITY_PROJECT_ID = "";
+// Microsoft Clarity — projet de Katryna Simard.
+const CLARITY_PROJECT_ID = "zmx389f63c";
 
 export default function Clarity() {
   if (!CLARITY_PROJECT_ID) return null;
