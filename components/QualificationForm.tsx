@@ -9,7 +9,6 @@ import type { Answers } from "@/lib/types";
 import ProgressBar from "./ProgressBar";
 import ChoiceQuestion from "./questions/ChoiceQuestion";
 import RegionMultiSearch from "./questions/RegionMultiSearch";
-import TextQuestion from "./questions/TextQuestion";
 
 interface Props {
   onComplete: (answers: Answers) => void;
@@ -31,13 +30,9 @@ const STEP_NAMES: Record<string, string> = {
   needsSaleMoney: "besoin_argent_vente",
   canCarryTwoMortgages: "capacite_deux_hypotheques",
   priority: "priorite",
-  fullName: "nom",
-  email: "courriel",
-  phone: "telephone",
 };
 
-// Champs dont la valeur est un choix prédéfini → sûr à transmettre. Jamais
-// fullName/email/phone (PII) : seul le nom de l'étape est suivi pour eux.
+// Champs dont la valeur est un choix prédéfini → sûr à transmettre.
 const CHOICE_FIELDS = new Set([
   "hasBrokerContract",
   "reasonForChange",
@@ -71,8 +66,13 @@ export default function QualificationForm({ onComplete, onDisqualified, onExit }
 
   const submit = useCallback(() => {
     if (autoAdvanceTimer.current) clearTimeout(autoAdvanceTimer.current);
+    // La question d'admissibilité est la dernière : on bloque ici aussi.
+    if (isDisqualified(answers)) {
+      onDisqualified();
+      return;
+    }
     onComplete(answers);
-  }, [answers, onComplete]);
+  }, [answers, onComplete, onDisqualified]);
 
   const goNext = useCallback(() => {
     // Étapes à avance manuelle (secteurs multiples) : on suit le passage ici.
@@ -244,7 +244,7 @@ interface RendererProps {
 }
 
 function QuestionRenderer({ question, answers, onUpdate }: RendererProps) {
-  const { id, choices, autoAdvance, inputType, placeholder, autoComplete, helper, maxRegions, regionsPlaceholder } = question;
+  const { id, choices, autoAdvance, maxRegions, regionsPlaceholder } = question;
 
   switch (id) {
     case "hasBrokerContract":
@@ -327,37 +327,6 @@ function QuestionRenderer({ question, answers, onUpdate }: RendererProps) {
           choices={choices!}
           value={answers.priority}
           onChange={(v) => onUpdate({ priority: v as Answers["priority"] }, !!autoAdvance)}
-        />
-      );
-    case "fullName":
-      return (
-        <TextQuestion
-          value={answers.fullName}
-          onChange={(v) => onUpdate({ fullName: v }, false)}
-          type={inputType}
-          autoComplete={autoComplete}
-          placeholder={placeholder}
-        />
-      );
-    case "email":
-      return (
-        <TextQuestion
-          value={answers.email}
-          onChange={(v) => onUpdate({ email: v }, false)}
-          type={inputType}
-          autoComplete={autoComplete}
-          placeholder={placeholder}
-        />
-      );
-    case "phone":
-      return (
-        <TextQuestion
-          value={answers.phone}
-          onChange={(v) => onUpdate({ phone: v }, false)}
-          type={inputType}
-          autoComplete={autoComplete}
-          placeholder={placeholder}
-          helper={helper}
         />
       );
     default:
