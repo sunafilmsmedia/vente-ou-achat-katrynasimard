@@ -15,8 +15,7 @@ interface Props {
 }
 
 export default function ContactForm({ answers, verdict, onSubmitted }: Props) {
-  const [firstName, setFirstName] = useState("");
-  const [lastName, setLastName] = useState("");
+  const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
   const [consent, setConsent] = useState(false);
@@ -33,8 +32,11 @@ export default function ContactForm({ answers, verdict, onSubmitted }: Props) {
 
   const handleSubmit = async () => {
     setError(null);
-    if (!firstName.trim()) return setError("Ton prénom est requis.");
-    if (!lastName.trim()) return setError("Ton nom est requis.");
+    // Premier mot = prénom, le reste = nom (Meta et CRM les veulent séparés).
+    const [firstName, ...lastParts] = fullName.trim().split(/\s+/);
+    const lastName = lastParts.join(" ");
+    if (!firstName) return setError("Ton nom complet est requis.");
+    if (!lastName) return setError("Entre ton prénom et ton nom.");
     if (!email.trim()) return setError("Ton courriel est requis.");
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
       return setError("Format de courriel invalide.");
@@ -60,8 +62,8 @@ export default function ContactForm({ answers, verdict, onSubmitted }: Props) {
         {
           email: email.trim(),
           phone: phone.trim(),
-          firstName: firstName.trim(),
-          lastName: lastName.trim(),
+          firstName,
+          lastName,
         },
         { content_category: "real_estate_sell_or_buy_first", verdict },
         eventIdRef.current
@@ -73,9 +75,9 @@ export default function ContactForm({ answers, verdict, onSubmitted }: Props) {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          name: `${firstName.trim()} ${lastName.trim()}`,
-          firstName: firstName.trim(),
-          lastName: lastName.trim(),
+          name: `${firstName} ${lastName}`,
+          firstName,
+          lastName,
           email: email.trim(),
           phone: phone.trim() || undefined,
           consent,
@@ -93,7 +95,7 @@ export default function ContactForm({ answers, verdict, onSubmitted }: Props) {
 
       onSubmitted({
         stored: !!data.stored,
-        firstName: firstName.trim(),
+        firstName,
       });
     } catch {
       setError("Une erreur est survenue. Réessaie dans quelques secondes.");
@@ -139,20 +141,12 @@ export default function ContactForm({ answers, verdict, onSubmitted }: Props) {
           placeholder="marie@exemple.ca"
         />
         <Field
-          label="Ton prénom"
+          label="Nom complet"
           required
-          autoComplete="given-name"
-          value={firstName}
-          onChange={setFirstName}
-          placeholder="Marie"
-        />
-        <Field
-          label="Ton nom"
-          required
-          autoComplete="family-name"
-          value={lastName}
-          onChange={setLastName}
-          placeholder="Tremblay"
+          autoComplete="name"
+          value={fullName}
+          onChange={setFullName}
+          placeholder="Marie Tremblay"
         />
         <Field
           label="Téléphone"
