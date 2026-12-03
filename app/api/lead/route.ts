@@ -101,7 +101,6 @@ export async function POST(req: Request) {
 
     // Projet
     reasonForChange: answers.reasonForChange ?? "",
-    searchStage: answers.searchStage ?? "",
 
     // Propriété actuelle
     currentPropertyType: answers.currentPropertyType ?? "",
